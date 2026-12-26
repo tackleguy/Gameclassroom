@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06090f">
+<meta name="description" content="Play 200 original arcade games offline. Earn 600 solo medals, practice with rewind, or host a local Cup for up to four players.">
+<title>NEXUS ARCADE 200</title>
+<link id="favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2306090f'/%3E%3Crect x='1' y='1' width='38' height='38' rx='8' fill='none' stroke='%2338bdf8' stroke-opacity='.35'/%3E%3Cpath d='M4 33L10 7H17.5L25 20.5L28.5 7H36L30 33H22.5L15 19.5L11.5 33Z' fill='%2338bdf8'/%3E%3Ccircle cx='33' cy='9' r='2.5' fill='%23f5b841'/%3E%3C/svg%3E">
+<style>
+/*__STYLES__*/
+</style>
+</head>
+<body>
+<div id="hub">
+<header class="top">
+ <div class="wrap">
+  <button class="brand" aria-label="Nexus Arcade 200 home" id="home"></button>
+  <div class="search">
+   <span hidden></span>
+   <input aria-label="Search games" id="query" autocomplete="off" placeholder="Search 200 games, genres, or classics like Tetris, Poker, DOOM..." maxlength="60">
+   <span id="searchMatch" hidden></span>
+   <kbd>/</kbd>
+   <button aria-label="Clear search" id="clear" data-icon="x" hidden></button>
+   <button id="browse" aria-expanded="false" title="Library options" aria-label="Library options" aria-controls="explore" data-icon="filter"></button>
+   <div id="explore" hidden>
+    <div class="sort-top"><b>Library options</b><button id="resetSort">Reset</button></div>
+    <div class="explore-group">
+     <span class="explore-label">Layout</span>
+     <div class="view-switch" role="group" aria-label="Browse view">
+      <button type="button" data-view="grid" aria-pressed="true">Grid</button>
+      <button type="button" data-view="shelves" aria-pressed="false">Shelves</button>
+     </div>
+    </div>
+    <label for="order">Sort games</label>
+    <select id="order"><option value="curated">Featured first</option><option value="title">Name A–Z</option><option value="plays">Most played</option><option value="time">Longest playtime</option><option value="record">Highest scores</option><option value="medals">Most medals</option></select>
+    <label class="choice"><input id="fresh" type="checkbox"> Hide games I’ve played</label>
+    <label class="choice"><input id="dense" type="checkbox"> Compact grid</label>
+    <div id="sortCount" aria-live="polite"></div>
+   </div>
+  </div>
+  <div class="tools">
+   <button id="mobileDaily" aria-label="Daily challenges" title="Daily challenges"><span></span></button>
+   <button class="icon audio" title="Sound"></button>
+   <button class="icon" id="launch" title="Open in about:blank" aria-label="Open in about:blank" data-icon="external"></button>
+   <button class="cloak" data-cloak title="Switch to study guide (Esc or ~)"><span>Cloak</span><kbd>Esc</kbd></button>
+   <button id="account" aria-label="Player profile" aria-haspopup="dialog"></button>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="spotlight">
+  <section class="hero" aria-label="Featured games">
+   <canvas aria-hidden="true" id="banner"></canvas>
+   <canvas aria-hidden="true" id="flight"></canvas>
+   <i class="streak"></i><i class="streak a"></i><i class="streak b"></i>
+   <div class="hero-copy">
+    <div class="eyebrow" id="featured">FEATURED GAME</div>
+    <h1 id="htitle"></h1>
+    <p id="summary"></p>
+    <div class="actions">
+     <button class="primary" id="play">Play Now</button>
+     <button class="outline star" id="favorite" data-icon="star"></button>
+    </div>
+   </div>
+   <div class="arrows">
+    <div id="dots"></div>
+    <button class="glass" id="prev" aria-label="Previous feature" data-icon="left"></button>
+    <button class="glass" id="next" aria-label="Next feature" data-icon="right"></button>
+   </div>
+  </section>
+  <aside class="dailies" aria-label="Daily challenges">
+   <div class="dailyTitle"><h2>Daily challenges</h2><span class="clock" title="Time until the next challenges"><span class="reset-clock"></span></span></div>
+   <div class="goal-list"></div>
+   <button class="daily-medals" id="dailyMedals" type="button" aria-label="Solo medals progress"></button>
+  </aside>
+ </div>
+ <section id="rounds" aria-label="Resume a game in this tab" hidden></section>
+ <nav class="filterbar" aria-label="Filter games"><div class="categories"></div><div class="collections"></div></nav>
+ <div id="resultCount" role="status" class="sr-only"></div>
+ <section id="games" aria-label="Game library"></section>
+ <section id="empty" hidden><h2></h2><p></p><button class="secondary">Show all games</button></section>
+ <footer><span class="status"><i></i><span id="storage">Saved on this device</span></span><span id="time"></span></footer>
+</main>
+</div>
+
+<dialog id="cupMenu" aria-labelledby="cupTitle">
+ <header><h2 id="cupTitle">Local Cup</h2><button class="icon" id="cupClose" data-icon="x" aria-label="Close cup" autofocus></button></header>
+ <div id="cupContent"></div>
+</dialog>
+
+<dialog id="profile" aria-labelledby="profileTitle">
+ <div class="profile-top">
+  <header class="profile-heading"><h2 id="profileTitle">Player profile</h2><button class="icon" id="panelClose" aria-label="Close profile" data-icon="x"></button></header>
+  <div id="tabs"><button data-tab="overview">Overview</button><button data-tab="medals">Medals</button><button data-tab="daily">Daily</button><button data-tab="records">Records</button></div>
+  <div id="panelBody"></div>
+  <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+ </div>
+</dialog>
+
+<main id="theater" hidden>
+ <div class="playframe">
+  <button id="turn" aria-pressed="false">
+   <svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="3" width="11" height="18" rx="2" transform="rotate(48 12 12)"/><path d="M3 9V4h5m13 11v5h-5"/></svg>
+   <span>Play sideways</span>
+  </button>
+  <dialog id="manual" aria-labelledby="howTitle">
+   <header><span id="howMode"></span><button class="icon" aria-label="Close help" id="howClose" data-icon="x" autofocus></button></header>
+   <h2 id="howTitle"></h2><p id="howDetails"></p>
+   <p id="howNews"></p>
+   <h3>Controls</h3>
+   <div id="howInputs"></div>
+   <section id="howPad" hidden><h3>Controller</h3><p></p></section>
+   <section><h3>Strategy</h3><p id="howTips"></p></section>
+   <div id="howGoals"></div>
+   <button class="primary" id="howReturn">Got it</button>
+  </dialog>
+  <div class="playbar">
+   <div class="playleft">
+    <button id="back" aria-label="Back to Hub">Back to Hub</button>
+    <div class="playtitle">
+     <h2 id="name"></h2>
+     <span id="counterpartTag" hidden></span>
+    </div>
+   </div>
+   <div class="playright">
+    <div class="stats">
+     <div><span>SCORE</span> <output id="score">0</output></div>
+     <div><span>BEST</span> <output id="best">0</output></div>
+     <button id="pace" aria-label="Change practice speed" hidden></button>
+     <div class="fpslabel"><output id="fps">0</output> <span>FPS</span></div>
+     <div id="stageMedals" aria-label="Medals earned in this game" hidden></div>
+    </div>
+    <button class="icon audio"></button>
+    <button class="icon" id="how" aria-label="How to play" aria-haspopup="dialog" title="How to play (?)">
+     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><path d="M9 9a3 3 0 1 1 4.6 2.5c-1.1.7-1.6.9-1.6 2.1M12 17v-.2"/></svg>
+    </button>
+    <button class="icon" id="pause" aria-label="Pause" title="Pause (P)" data-icon="pause"></button>
+    <button class="icon" id="restart" aria-label="Restart" title="Restart (R)" data-icon="restart"></button>
+    <button class="icon" data-cloak title="Switch to study guide (Esc or ~)"></button>
+    <button class="icon" id="full" title="Fullscreen" aria-label="Fullscreen" data-icon="full"></button>
+   </div>
+  </div>
+  <div id="stage">
+   <div id="medalNotice" role="status" hidden></div>
+   <canvas id="screen" width="960" height="540" tabindex="0"></canvas>
+   <div class="shade">
+    <div class="shade-card">
+     <div class="mode-label" id="playType"></div>
+     <h2 id="message"></h2>
+     <p id="detail"></p>
+     <div id="options" hidden></div>
+     <div class="roundActions">
+      <button class="primary" id="begin"></button>
+      <button id="train" class="secondary" hidden></button>
+      <button id="restoreRound" class="secondary" hidden>Resume</button>
+      <button id="nextGame" aria-label="Play another game" class="outline" title="Play another game" data-icon="shuffle" hidden></button>
+     </div>
+     <div id="shadeChecklist" hidden></div>
+    </div>
+   </div>
+  </div>
+  <div id="pad"></div>
+  <button id="viewMedals" aria-haspopup="dialog" hidden></button>
+  <div class="cheats"><div id="guide"></div><div class="controls"><button id="pauseKey"><kbd>P</kbd> Pause</button><button id="resetKey"><kbd>R</kbd> Restart</button></div></div>
+ </div>
+</main>
+
+<section id="study" hidden>
+ <header>
+  <div class="row"><button class="papericon" id="return" aria-label="Return to arcade">≡</button><div style="min-width:0"><b>World History Study Guide</b>
+  <nav>File Edit View Insert Format Tools Extensions Help</nav></div><div class="share">Share</div></div>
+  <div class="ribbon">↶ ↷ ⎙ &nbsp; 100% ▾ <span style="word-spacing:normal">Normal text</span> ▾ Arial ▾ − 11 + <strong>B</strong> <em>I</em> <u>U</u> A ✎ ☰ ≡</div>
+ </header>
+ <article contenteditable="true" spellcheck="false" aria-label="World History Study Guide">
+  <h1>World History Study Guide</h1>
+  <p>Unit 3 · Trade, exchange, and cultural diffusion (c. 1200–1450)</p>
+  <h2>1. Networks of exchange</h2>
+  <p>Long-distance trade connected societies across Africa, Europe, and Asia. Geography influenced which goods people carried, how they traveled, and where cities grew.</p>
+  <ul><li><b>Silk Roads</b> — Overland routes carried silk, spices, and other high-value goods across Eurasia. Caravanserais offered travelers food, shelter, and a place to exchange information.</li>
+  <li><b>Indian Ocean</b> — Sailors used predictable monsoon winds to plan voyages between East Africa, the Arabian Peninsula, South Asia, and Southeast Asia.</li>
+  <li><b>Trans-Saharan trade</b> — Camel caravans transported salt, gold, and textiles between West Africa and North Africa.</li></ul>
+  <h2>2. Political and social effects</h2>
+  <p>The Mongol Empire brought much of Eurasia under a common system of rule in the thirteenth century. Greater security along some routes made it easier for merchants and envoys to travel.</p>
+  <p>Trade supported the growth of cities such as Timbuktu, Malacca, and Samarkand. Travelers also carried religious ideas, technologies, and diseases between regions.</p>
+  <h2>Review questions</h2>
+  <ol><li>How did environmental conditions shape the timing of Indian Ocean trade?</li><li>Compare the role of cities along two trade networks.</li><li>Explain one consequence of increased contact between distant societies.</li></ol>
+ </article>
+</section>
+
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+/*__SCRIPT__*/
+</script>
+</body>
+</html>
